@@ -1,0 +1,76 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>Exercise Tracker</title>
+    <style>
+      body { font-family: Arial, sans-serif; padding: 20px; max-width: 640px; margin: auto }
+      input, button { padding: 8px; margin: 6px 0; width: 100% }
+    </style>
+  </head>
+  <body>
+    <h1>Exercise Tracker (local test)</h1>
+
+    <h2>Create user</h2>
+    <form id="create-user">
+      <input name="username" placeholder="username" required />
+      <button>Create User</button>
+    </form>
+    <pre id="user-result"></pre>
+
+    <h2>Add exercise</h2>
+    <form id="add-ex">
+      <input name="_id" placeholder="user id" required />
+      <input name="description" placeholder="description" required />
+      <input name="duration" placeholder="duration (minutes)" type="number" required />
+      <input name="date" placeholder="yyyy-mm-dd (optional)" />
+      <button>Add Exercise</button>
+    </form>
+    <pre id="ex-result"></pre>
+
+    <h2>Get logs</h2>
+    <form id="get-logs">
+      <input name="_id" placeholder="user id" required />
+      <input name="from" placeholder="from yyyy-mm-dd (optional)" />
+      <input name="to" placeholder="to yyyy-mm-dd (optional)" />
+      <input name="limit" placeholder="limit (optional)" />
+      <button>Get Logs</button>
+    </form>
+    <pre id="logs-result"></pre>
+
+    <script>
+      const base = ''
+
+      document.getElementById('create-user').onsubmit = async (e) => {
+        e.preventDefault()
+        const fd = new FormData(e.target)
+        const resp = await fetch(base + '/api/users', { method: 'POST', body: new URLSearchParams(fd) })
+        const json = await resp.json()
+        document.getElementById('user-result').textContent = JSON.stringify(json, null, 2)
+      }
+
+      document.getElementById('add-ex').onsubmit = async (e) => {
+        e.preventDefault()
+        const fd = new FormData(e.target)
+        const id = fd.get('_id')
+        fd.delete('_id')
+        const resp = await fetch(base + '/api/users/' + id + '/exercises', { method: 'POST', body: new URLSearchParams(fd) })
+        const json = await resp.json()
+        document.getElementById('ex-result').textContent = JSON.stringify(json, null, 2)
+      }
+
+      document.getElementById('get-logs').onsubmit = async (e) => {
+        e.preventDefault()
+        const fd = new FormData(e.target)
+        const id = fd.get('_id')
+        const params = new URLSearchParams()
+        if (fd.get('from')) params.append('from', fd.get('from'))
+        if (fd.get('to')) params.append('to', fd.get('to'))
+        if (fd.get('limit')) params.append('limit', fd.get('limit'))
+        const resp = await fetch(base + '/api/users/' + id + '/logs?' + params.toString())
+        const json = await resp.json()
+        document.getElementById('logs-result').textContent = JSON.stringify(json, null, 2)
+      }
+    </script>
+  </body>
+</html>
